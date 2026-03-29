@@ -1,0 +1,32 @@
+# Add your portfolio projects here. The tailoring engine will select
+# the most relevant projects for each job posting.
+
+[[projects]]
+name = "Example Project 1"
+description = "A full-stack web application built with React and Node.js"
+technologies = ["React", "Node.js", "PostgreSQL", "Docker"]
+highlights = [
+    "Implemented RESTful API with 15+ endpoints",
+    "Designed responsive UI serving 500+ users",
+    "Deployed with CI/CD pipeline on AWS",
+]
+url = "https://github.com/yourname/project1"
+
+[[projects]]
+name = "Example Project 2"
+description = "Machine learning pipeline for data analysis"
+technologies = ["Python", "scikit-learn", "Pandas", "FastAPI"]
+highlights = [
+    "Built data ingestion pipeline processing 1M+ records",
+    "Trained classification model achieving 95% accuracy",
+    "Created REST API for model inference",
+]
+url = "https://github.com/yourname/project2"
+
+# Add more projects following the same format:
+# [[projects]]
+# name = "Project Name"
+# description = "Brief description"
+# technologies = ["Tech1", "Tech2"]
+# highlights = ["Achievement 1", "Achievement 2"]
+# url = "https://github.com/yourname/project"

@@ -20,3 +20,10 @@ db_path = "seen_postings.db"
 request_timeout = 15
 user_agent = "JobMonitor/0.1"
 rate_limit_seconds = 2
+
+[tailoring]
+enabled = true
+model = "claude-sonnet-4-20250514"
+resume_path = "profile/resume.md"
+projects_path = "profile/projects.toml"
+output_dir = "output"

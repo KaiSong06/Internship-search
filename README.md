@@ -1,6 +1,6 @@
 # JobMonitor
 
-CLI agent that monitors company career pages from a Notion database and sends email notifications when matching job postings are found.
+CLI agent that monitors company career pages from a Notion database, generates tailored resumes and cover letters using Claude, and sends email notifications when matching job postings are found.
 
 ## Setup
 
@@ -8,6 +8,7 @@ CLI agent that monitors company career pages from a Notion database and sends em
 - Python 3.11+
 - A Notion integration with access to your database
 - Gmail account with an [app password](https://support.google.com/accounts/answer/185833) (or another SMTP provider)
+- Anthropic API key (for resume/cover letter tailoring)
 
 ### 1. Install
 
@@ -31,10 +32,30 @@ Then [create a Notion integration](https://www.notion.so/my-integrations) and sh
 
 ```bash
 cp .env.example .env
-# Edit .env with your Notion API key, database ID, and SMTP credentials
+# Edit .env with your Notion API key, database ID, SMTP credentials, and Anthropic API key
 ```
 
-### 4. Configure matching criteria
+### 4. Set up your profile
+
+Edit the files in `profile/`:
+
+- **`profile/resume.md`** — Your base resume in Markdown format
+- **`profile/projects.toml`** — Your portfolio projects (the tailoring engine picks the most relevant ones per posting)
+
+```toml
+# profile/projects.toml
+[[projects]]
+name = "My Web App"
+description = "Full-stack app built with React and FastAPI"
+technologies = ["React", "Python", "FastAPI", "PostgreSQL"]
+highlights = [
+    "Implemented real-time notifications with WebSockets",
+    "Deployed to AWS with CI/CD pipeline",
+]
+url = "https://github.com/you/myapp"
+```
+
+### 5. Configure matching criteria
 
 Edit `config.toml` to set your keywords, locations, and schedule:
 
@@ -65,6 +86,9 @@ jobmonitor config
 
 # Clear seen postings database
 jobmonitor clear
+
+# Test tailoring for a specific posting (generates resume + cover letter)
+jobmonitor tailor --company "Google" --title "Software Engineer Intern" -d "Looking for Python developers"
 ```
 
 ### Options
@@ -80,7 +104,8 @@ jobmonitor -v start                         # Verbose/debug logging
 2. Scrapes each career page (auto-detects Greenhouse and Lever ATS platforms)
 3. Filters postings against your keyword/location criteria
 4. Deduplicates against previously seen postings (SQLite)
-5. Sends an HTML email digest of new matches
+5. Generates tailored resumes and cover letters using Claude (selects relevant projects from your portfolio)
+6. Sends an HTML email digest with tailored documents attached
 
 ## Supported career page formats
 

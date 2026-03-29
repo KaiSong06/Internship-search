@@ -53,6 +53,16 @@ class SmtpConfig:
 
 
 @dataclass(frozen=True)
+class TailoringConfig:
+    enabled: bool = True
+    api_key: str = ""
+    model: str = "claude-sonnet-4-20250514"
+    resume_path: str = "profile/resume.md"
+    projects_path: str = "profile/projects.toml"
+    output_dir: str = "output"
+
+
+@dataclass(frozen=True)
 class AppConfig:
     schedule: ScheduleConfig = field(default_factory=ScheduleConfig)
     matching: MatchConfig = field(default_factory=MatchConfig)
@@ -60,6 +70,7 @@ class AppConfig:
     scraper: ScraperConfig = field(default_factory=ScraperConfig)
     notion: NotionConfig = field(default_factory=NotionConfig)
     smtp: SmtpConfig = field(default_factory=SmtpConfig)
+    tailoring: TailoringConfig = field(default_factory=TailoringConfig)
 
 
 def load_config(config_path: Path = Path("config.toml")) -> AppConfig:
@@ -112,6 +123,16 @@ def load_config(config_path: Path = Path("config.toml")) -> AppConfig:
         notify_to=os.getenv("NOTIFY_TO", ""),
     )
 
+    tailoring_raw = raw.get("tailoring", {})
+    tailoring = TailoringConfig(
+        enabled=tailoring_raw.get("enabled", True),
+        api_key=os.getenv("ANTHROPIC_API_KEY", ""),
+        model=tailoring_raw.get("model", "claude-sonnet-4-20250514"),
+        resume_path=tailoring_raw.get("resume_path", "profile/resume.md"),
+        projects_path=tailoring_raw.get("projects_path", "profile/projects.toml"),
+        output_dir=tailoring_raw.get("output_dir", "output"),
+    )
+
     return AppConfig(
         schedule=schedule,
         matching=matching,
@@ -119,4 +140,5 @@ def load_config(config_path: Path = Path("config.toml")) -> AppConfig:
         scraper=scraper,
         notion=notion,
         smtp=smtp,
+        tailoring=tailoring,
     )

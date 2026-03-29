@@ -12,6 +12,7 @@ from jobmonitor.notion_client import fetch_companies
 from jobmonitor.notifier import send_notification
 from jobmonitor.scraper import get_scraper
 from jobmonitor.store import PostingStore
+from jobmonitor.tailoring import tailor_applications
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +52,14 @@ def run_scan(config: AppConfig) -> int:
                 time.sleep(config.scraper.rate_limit_seconds)
 
         if all_new:
-            send_notification(all_new, config.smtp)
+            # Tailor resumes and cover letters before sending
+            applications = tailor_applications(all_new, config.tailoring)
+            if applications:
+                logger.info(
+                    f"Generated {len(applications)} tailored application(s)"
+                )
+
+            send_notification(all_new, config.smtp, applications)
             store.mark_notified([p.uid for p in all_new])
             logger.info(f"Notified about {len(all_new)} new postings")
         else:

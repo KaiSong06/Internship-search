@@ -103,6 +103,32 @@ def clear(ctx: click.Context) -> None:
         store.close()
 
 
+@main.command()
+@click.option("--company", required=True, help="Company name for test posting")
+@click.option("--title", required=True, help="Job title for test posting")
+@click.option("--url", default="https://example.com/jobs/test", help="Job URL")
+@click.option("--description", "-d", default=None, help="Job description text")
+@click.pass_context
+def tailor(
+    ctx: click.Context, company: str, title: str, url: str, description: str | None
+) -> None:
+    """Generate a tailored resume and cover letter for a test posting."""
+    from jobmonitor.scraper.base import JobPosting
+    from jobmonitor.tailoring import tailor_application
+
+    config = ctx.obj["config"]
+    posting = JobPosting(
+        company=company,
+        title=title,
+        url=url,
+        description=description,
+    )
+    click.echo(f"Tailoring application for: {company} - {title}")
+    app = tailor_application(posting, config.tailoring)
+    click.echo(f"Resume saved to:       {app.resume_path}")
+    click.echo(f"Cover letter saved to: {app.cover_letter_path}")
+
+
 @main.command(name="config")
 @click.pass_context
 def show_config(ctx: click.Context) -> None:
@@ -124,6 +150,14 @@ def show_config(ctx: click.Context) -> None:
     click.echo(f"  Host: {config.smtp.host}:{config.smtp.port}")
     click.echo(f"  User: {config.smtp.user or '(not set)'}")
     click.echo(f"  Notify to: {config.smtp.notify_to or '(not set)'}")
+    click.echo("Tailoring:")
+    click.echo(f"  Enabled: {config.tailoring.enabled}")
+    click.echo(f"  Model: {config.tailoring.model}")
+    click.echo(f"  Resume: {config.tailoring.resume_path}")
+    click.echo(f"  Projects: {config.tailoring.projects_path}")
+    click.echo(f"  Output dir: {config.tailoring.output_dir}")
+    api_key = config.tailoring.api_key
+    click.echo(f"  API Key: {'***' + api_key[-4:] if len(api_key) > 4 else '(not set)'}")
 
 
 if __name__ == "__main__":
