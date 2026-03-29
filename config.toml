@@ -1,0 +1,22 @@
+[schedule]
+start_hour = 8
+end_hour = 18
+days = ["mon", "tue", "wed", "thu", "fri"]
+interval_minutes = 60
+
+[matching]
+keywords = ["software engineer", "backend", "python", "intern"]
+exclude_keywords = ["senior", "staff", "principal", "10+ years"]
+locations = ["San Francisco", "Remote", "New York"]
+
+[matching.options]
+case_sensitive = false
+require_all_keywords = false
+
+[storage]
+db_path = "seen_postings.db"
+
+[scraper]
+request_timeout = 15
+user_agent = "JobMonitor/0.1"
+rate_limit_seconds = 2
